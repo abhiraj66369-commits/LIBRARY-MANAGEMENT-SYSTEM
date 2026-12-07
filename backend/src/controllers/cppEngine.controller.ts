@@ -9,8 +9,11 @@ import { logger } from '../utils/logger';
 // Base directory for C++ engine
 const CPP_ENGINE_DIR = path.resolve(process.cwd(), '..', 'cpp-engine');
 const BIN_DIR = path.join(CPP_ENGINE_DIR, 'bin');
-const ENGINE_EXE = path.join(BIN_DIR, 'lms_engine.exe');
-const TEST_EXE = path.join(BIN_DIR, 'test_runner.exe');
+const IS_WIN = process.platform === 'win32';
+const ENGINE_BIN_NAME = IS_WIN ? 'lms_engine.exe' : 'lms_engine';
+const TEST_BIN_NAME = IS_WIN ? 'test_runner.exe' : 'test_runner';
+const ENGINE_EXE = path.join(BIN_DIR, ENGINE_BIN_NAME);
+const TEST_EXE = path.join(BIN_DIR, TEST_BIN_NAME);
 
 const ALLOWED_CONCEPTS = new Set([
   'encapsulation',
@@ -95,7 +98,7 @@ export async function compileEngine(_req: Request, res: Response, next: NextFunc
     }
 
     // Execute g++ compile for main engine
-    const args = ['-std=c++14', '-O2', '-Iinclude', ...sources, 'src/main.cpp', '-o', 'bin/lms_engine.exe'];
+    const args = ['-std=c++14', '-O2', '-Iinclude', ...sources, 'src/main.cpp', '-o', `bin/${ENGINE_BIN_NAME}`];
 
     execFile('g++', args, { cwd: CPP_ENGINE_DIR, timeout: 30000 }, (err, _stdout, stderr) => {
       if (err) {
@@ -103,15 +106,15 @@ export async function compileEngine(_req: Request, res: Response, next: NextFunc
       }
 
       // Also compile test runner
-      const testArgs = ['-std=c++14', '-O2', '-Iinclude', ...sources, 'tests/test_runner.cpp', '-o', 'bin/test_runner.exe'];
+      const testArgs = ['-std=c++14', '-O2', '-Iinclude', ...sources, 'tests/test_runner.cpp', '-o', `bin/${TEST_BIN_NAME}`];
       execFile('g++', testArgs, { cwd: CPP_ENGINE_DIR, timeout: 30000 }, (tErr, _tOut, tStderr) => {
         if (tErr) {
           return res.status(500).json({ success: false, error: tStderr || tErr.message });
         }
         res.json({
           success: true,
-          message: 'C++ Engine and Test Runner successfully compiled with MinGW GCC.',
-          binaries: ['bin/lms_engine.exe', 'bin/test_runner.exe'],
+          message: `C++ Engine and Test Runner successfully compiled with ${IS_WIN ? 'MinGW GCC' : 'GCC'}.`,
+          binaries: [`bin/${ENGINE_BIN_NAME}`, `bin/${TEST_BIN_NAME}`],
         });
       });
     });
