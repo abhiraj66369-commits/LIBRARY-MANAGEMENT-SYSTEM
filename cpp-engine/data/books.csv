@@ -1,0 +1,13 @@
+BookID,Title,Author,ISBN,Category,Price,TotalCopies,AvailableCopies
+"B001","The C++ Programming Language","Bjarne Stroustrup","978-0321563842","Programming",850.00,5,5
+"B002","Data Structures and Algorithms","Thomas H. Cormen","978-0262033848","Programming",920.00,4,4
+"B003","Operating System Concepts","Abraham Silberschatz","978-1119800361","Computer Science",780.00,3,3
+"B004","Database Management Systems","Ramakrishnan & Gehrke","978-0072465631","Computer Science",699.00,4,4
+"B005","Computer Networks","Andrew S. Tanenbaum","978-0132126953","Computer Science",850.00,3,3
+"B006","Clean Code","Robert C. Martin","978-0132350884","Programming",650.00,5,5
+"B007","Artificial Intelligence: A Modern Approach","Stuart Russell","978-0134610993","Computer Science",980.00,3,3
+"B008","Digital Logic Design","Morris Mano","978-0131989603","Computer Science",720.00,4,4
+"B009","Principles of Economics","N. Gregory Mankiw","978-1305585126","Economics",880.00,3,3
+"B010","A Brief History of Time","Stephen Hawking","978-0553380163","Science",350.00,5,5
+"B011","The Great Gatsby","F. Scott Fitzgerald","978-0743273565","Literature",250.00,4,4
+"B012","Thinking, Fast and Slow","Daniel Kahneman","978-0374533557","Management",450.00,3,3

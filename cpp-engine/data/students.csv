@@ -1,0 +1,7 @@
+UserID,AdmissionNumber,RollNumber,FullName,Email,Phone,FatherName,Course,Semester,AcademicYear,BorrowedCount
+"cmvrxp6ao00111454jk35paf9","M001","N/A","Rahul Sharma","rahul@gmail.com","9876543210","N/A","Engineering","Sem 1","2026-2027",0
+"cmvrxp9fj00121454pdu56w7z","M002","N/A","Priya Singh","priya@gmail.com","8765432109","N/A","Engineering","Sem 1","2026-2027",0
+"cmvrxpbec0013145441fepx0e","M003","N/A","Amit Kumar","amit@gmail.com","7654321098","N/A","Engineering","Sem 1","2026-2027",0
+"cmvrxpklr00161454yse8bvyw","M006","N/A","Ankit Patel","ankit@gmail.com","4321098765","N/A","Engineering","Sem 1","2026-2027",0
+"cmvrxpmou00171454ulw63dcl","M007","N/A","Pooja Kumari","pooja@gmail.com","3210987654","N/A","Engineering","Sem 1","2026-2027",0
+"cmvwoi3qy0002ty5il578lber","ADM_INT_1793467932139","INT-99","Integration Test Scholar","scholar_1793467932139@college.edu","+91 9988776655","Senior Scholar Parent","Computer Science & Engineering","Semester 4","2026-2027",0

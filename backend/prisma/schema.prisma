@@ -1,0 +1,348 @@
+// This is your Prisma schema file.
+// Learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ─── Enums ──────────────────────────────────────────────────────────────────
+
+enum Role {
+  ADMIN
+  LIBRARIAN
+  MEMBER
+}
+
+enum MemberType {
+  STUDENT
+  STAFF
+  FACULTY
+  PUBLIC
+}
+
+enum MemberStatus {
+  ACTIVE
+  INACTIVE
+  BLOCKED
+  EXPIRED
+}
+
+enum MembershipType {
+  ANNUAL
+  SEMESTER
+  MONTHLY
+  LIFETIME
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+  PREFER_NOT_TO_SAY
+}
+
+enum Language {
+  ENGLISH
+  HINDI
+  TAMIL
+  TELUGU
+  KANNADA
+  MARATHI
+  BENGALI
+  OTHER
+}
+
+enum IssueStatus {
+  ACTIVE
+  RETURNED
+  OVERDUE
+  LOST
+}
+
+enum FineStatus {
+  PENDING
+  PAID
+  WAIVED
+  PARTIAL
+}
+
+enum BookCondition {
+  GOOD
+  AVERAGE
+  POOR
+  DAMAGED
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  LOGIN
+  LOGOUT
+  ISSUE_BOOK
+  RETURN_BOOK
+  PAYMENT
+  EXPORT
+  BACKUP
+  RESTORE
+}
+
+// ─── Models ─────────────────────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  username      String    @unique
+  email         String    @unique
+  passwordHash  String
+  role          Role      @default(LIBRARIAN)
+  fullName      String
+  phone         String?
+  avatarUrl     String?
+  isActive      Boolean   @default(true)
+  lastLoginAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  issuedBy      IssueTransaction[] @relation("IssuedBy")
+  returnedBy    IssueTransaction[] @relation("ReturnedBy")
+  auditLogs     AuditLog[]
+  notifications Notification[]
+
+  @@index([email])
+  @@index([username])
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  color       String?  @default("#6366f1")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  books Book[]
+
+  @@index([name])
+}
+
+model Book {
+  id              String    @id @default(cuid())
+  bookId          String    @unique // e.g. B001
+  title           String
+  author          String
+  categoryId      String
+  isbn            String    @unique
+  publisher       String?
+  edition         String?
+  publicationYear Int?
+  language        Language  @default(ENGLISH)
+  totalCopies     Int       @default(1)
+  availableCopies Int       @default(1)
+  rackNumber      String?
+  price           Decimal?  @db.Decimal(10, 2)
+  description     String?   @db.Text
+  coverUrl        String?
+  isArchived      Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  // Relations
+  category         Category           @relation(fields: [categoryId], references: [id])
+  issueTransactions IssueTransaction[]
+
+  @@index([isbn])
+  @@index([title])
+  @@index([author])
+  @@index([bookId])
+  @@index([categoryId])
+}
+
+model Member {
+  id             String         @id @default(cuid())
+  memberId       String         @unique // e.g. M001
+  fullName       String
+  email          String         @unique
+  phone          String
+  dateOfBirth    DateTime?
+  gender         Gender?
+  address        String?        @db.Text
+  memberType     MemberType     @default(STUDENT)
+  membershipType MembershipType @default(ANNUAL)
+  membershipDate DateTime       @default(now())
+  membershipEnd  DateTime?
+  idProofType    String?
+  idProofNumber  String?
+  photoUrl       String?
+  status         MemberStatus   @default(ACTIVE)
+  maxBooks       Int            @default(3)
+
+  // Student Admission specifics
+  admissionNumber String?        @unique
+  rollNumber      String?
+  fatherName      String?
+  course          String?
+  semester        String?
+  academicYear    String?
+  admissionDate   DateTime?      @default(now())
+
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  // Relations
+  issueTransactions IssueTransaction[]
+  memberships       Membership[]
+
+  @@index([memberId])
+  @@index([email])
+  @@index([status])
+  @@index([admissionNumber])
+}
+
+model Membership {
+  id             String         @id @default(cuid())
+  memberId       String
+  membershipType MembershipType
+  startDate      DateTime       @default(now())
+  endDate        DateTime
+  isActive       Boolean        @default(true)
+  createdAt      DateTime       @default(now())
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+}
+
+model IssueTransaction {
+  id             String      @id @default(cuid())
+  transactionId  String      @unique // e.g. TXN001
+  memberId       String
+  bookId         String
+  issuedById     String
+  returnedById   String?
+  issueDate      DateTime    @default(now())
+  dueDate        DateTime
+  returnDate     DateTime?
+  renewalCount   Int         @default(0)
+  renewalAllowed Boolean     @default(true)
+  status         IssueStatus @default(ACTIVE)
+  bookCondition  BookCondition?
+  notes          String?     @db.Text
+  returnRemarks  String?     @db.Text
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  // Relations
+  member     Member  @relation(fields: [memberId], references: [id])
+  book       Book    @relation(fields: [bookId], references: [id])
+  issuedBy   User    @relation("IssuedBy", fields: [issuedById], references: [id])
+  returnedBy User?   @relation("ReturnedBy", fields: [returnedById], references: [id])
+  fine       Fine?
+
+  @@index([memberId])
+  @@index([bookId])
+  @@index([status])
+  @@index([transactionId])
+  @@index([dueDate])
+}
+
+model Fine {
+  id              String      @id @default(cuid())
+  fineId          String      @unique // e.g. F001
+  transactionId   String      @unique
+  amount          Decimal     @db.Decimal(10, 2)
+  paidAmount      Decimal     @default(0) @db.Decimal(10, 2)
+  finePerDay      Decimal     @db.Decimal(10, 2)
+  daysLate        Int         @default(0)
+  status          FineStatus  @default(PENDING)
+  waivedBy        String?
+  waivedReason    String?     @db.Text
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  // Relations
+  transaction IssueTransaction @relation(fields: [transactionId], references: [id])
+  payments    FinePayment[]
+
+  @@index([status])
+  @@index([fineId])
+}
+
+model FinePayment {
+  id          String   @id @default(cuid())
+  fineId      String
+  amount      Decimal  @db.Decimal(10, 2)
+  paymentDate DateTime @default(now())
+  receivedBy  String
+  receiptNo   String   @unique
+  notes       String?
+  createdAt   DateTime @default(now())
+
+  fine Fine @relation(fields: [fineId], references: [id])
+
+  @@index([fineId])
+}
+
+model LibrarySettings {
+  id                  String   @id @default(cuid())
+  libraryName         String   @default("City Public Library")
+  address             String?  @db.Text
+  phone               String?
+  email               String?
+  website             String?
+  openingTime         String   @default("09:00")
+  closingTime         String   @default("18:00")
+  workingDays         String   @default("Mon-Sat")
+  defaultLoanDays     Int      @default(14)
+  maxBooksPerMember   Int      @default(3)
+  finePerDay          Decimal  @default(5.00) @db.Decimal(10, 2)
+  maxRenewalCount     Int      @default(2)
+  renewalDays         Int      @default(7)
+  gracePeriodDays     Int      @default(0)
+  theme               String   @default("light")
+  logoUrl             String?
+  updatedAt           DateTime @updatedAt
+  updatedBy           String?
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String?
+  title     String
+  message   String   @db.Text
+  type      String   @default("info") // info | warning | error | success
+  isRead    Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([isRead])
+}
+
+model AuditLog {
+  id          String      @id @default(cuid())
+  userId      String?
+  action      AuditAction
+  entity      String
+  entityId    String?
+  description String      @db.Text
+  ipAddress   String?
+  userAgent   String?
+  metadata    Json?
+  createdAt   DateTime    @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([action])
+  @@index([entity])
+  @@index([createdAt])
+}
